@@ -43,9 +43,9 @@ Welcome to the AutoBililiveUploader wiki!
     0 */5 * * * date >> /home/shawn/.cache/cron/aliyunpan.log 2>&1 && export ALIYUNPAN_CONFIG_DIR=/home/shawn/.config/aliyunpan && /home/shawn/go/bin/aliyunpan token update >> /home/shawn/.cache/cron/aliyunpan.log 2>&1
     ```
 
-    将上面的 `shawn` 换成你自己的用户目录名称。
+    将上面的 `shawn` 换成你自己的用户目录名称，`aliyunpan` 的绝对路径 `/home/shawn/go/bin/aliyunpan` 换成你自己安装好的绝对路径，注意，必须是**绝对路径**
 
-    由于我擅自将 `aliyunpan` 的配置目录设置到了 `~/.config/aliyunpan`，所以需要在 `~/.profile` 文件下添加一行：`export ALIYUNPAN_CONFIG_DIR="$HOME/.config/aliyunpan"`，使得每次进入时 `aliyunpan` 程序使用相同的配置
+    由于我擅自将 `aliyunpan` 的配置目录设置到了 `~/.config/aliyunpan`，所以需要在 `~/.profile` 文件下添加一行：`export ALIYUNPAN_CONFIG_DIR="$HOME/.config/aliyunpan"`，使得每次登录进子系统时 `aliyunpan` 程序能够使用相同的配置
 
 5. 在 WSL 1 系统下安装 Python 包管理器：[Poetry](https://python-poetry.org/docs/#installation)
 
