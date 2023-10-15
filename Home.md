@@ -53,13 +53,13 @@ Welcome to the AutoBililiveUploader wiki!
 
     注意，在 `Startup.vbs` 脚本中的 `debian` 和 `shawn` 换成你自己的 WSL 1 子系统名称与用户名称
 
-7. 将仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
+7. 将 Python 仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
 
     - 安装 `unbuffer` 程序所在的 `expect` 程序包
 
         如果你是在 `conda` 或 `micromamba` 环境下安装的 `poetry`，那么请用 `conda install expect` 或 `micromamba install expect`
 
-8. 我自己的仓库存放在 Windows 下的 `D:\Users\Shawn\Source\Repos\lengyanyu258\AutoBililiveUploader` 目录，所以在 `init.wsl` 脚本里是 `/mnt/d/Users/Shawn/Source/Repos/lengyanyu258/AutoBililiveUploader`，这里需要将 `init.wsl` 脚本里的目录地址修改成与你克隆的仓库所在目录地址一致。
+8. 我自己的 Python 仓库存放在 Windows 下的 `D:\Users\Shawn\Source\Repos\lengyanyu258\AutoBililiveUploader` 目录，所以在 `init.wsl` 脚本里是 `/mnt/d/Users/Shawn/Source/Repos/lengyanyu258/AutoBililiveUploader`，这里需要将 `init.wsl` 脚本里的目录地址修改成与你克隆的仓库所在目录地址一致。
 
 9. 同样的道理，修改脚本里的 `poetry` 程序所在路径：`/home/shawn/.conda/bin/poetry` 和需要监控的录播姬目录路径：`/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`（在 Windows 下是 `G:/` 盘，在 WSL 1 下是 `/mnt/g/`）
 
@@ -73,7 +73,7 @@ Welcome to the AutoBililiveUploader wiki!
 
     而 `init.wsl` 脚本里 `sudo service cron start` 就是每次开机时自动运行 `Startup.vbs` 时执行的启动定时服务的命令（让前面通过 `crontab -e` 下编辑配置的定时任务启动并生效）
 
-10. 在克隆的仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
+10. 在克隆的 Python 脚本仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
 
     ```shell
     poetry shell
@@ -92,7 +92,7 @@ Welcome to the AutoBililiveUploader wiki!
 
 14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等修改为你自己克隆后的目录地址。
 
-    - 你可以自己在脚本中修改 `DanmakuFactory` 的参数，以及 `graph_heat_color`、`graph_normal_color` 的值
+    - 你可以自己在脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（修改为主播的深浅应援色）
 
 15. 大功告成！
 
@@ -124,4 +124,4 @@ if new_active_dir.name.split("-")[0] == active_dir.name.split("-")[0]:
 }
 ```
 
-该脚本仅为开发板，具体的改造升级工作将在明年 1 月份才开始，在这期间可能会遇到一些问题，有可能我不会及时回复，请多见谅
+该脚本仅为开发版，具体的改造升级工作将在明年 1 月份才开始，在这期间可能会遇到一些问题，有可能我不会及时回复，请多见谅
