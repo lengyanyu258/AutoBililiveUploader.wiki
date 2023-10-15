@@ -8,85 +8,91 @@ Welcome to the AutoBililiveUploader wiki!
 
 1. 在 Windows 下安装 WSL 1 子系统，比如 Debian（注意子系统版本是 1，不是 2）
 
-```powershell
-# 启用 WSL 功能（管理员模式下打开命令行，需要重新启动）
-Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
-# （重启完成后安装）
-wsl --update; `
-    wsl --set-default-version 1; `
-    wsl --install Debian
-```
+    ```powershell
+    # 启用 WSL 功能（管理员模式下打开命令行，需要重新启动）
+    Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
+    # （重启完成后安装）
+    wsl --update; `
+        wsl --set-default-version 1; `
+        wsl --install Debian
+    ```
 
 2. 在 Windows 下安装 FFmpeg 软件，用来利用 Windows 下的显卡进行加速压制（WSL 1 无法直接调用显卡）
 
-```powershell
-# `管理员`模式下打开命令行安装：
-winget install --source winget --exact --id Gyan.FFmpeg --name 'FFmpeg'
-```
+    ```powershell
+    # `管理员`模式下打开命令行安装：
+    winget install --source winget --exact --id Gyan.FFmpeg --name 'FFmpeg'
+    ```
 
 3. 在 WSL 1 系统下创建好 `~/.cache/cron` 目录和 `~/.config/aliyunpan` 目录
 
-```shell
-# 存放 `crontab` 程序运行时我们自己想要它输出的 log 文件
-mkdir -p ~/.cache/cron
-# 存放 `aliyunpan` 程序的配置文件
-mkdir -p ~/.config/aliyunpan
-# 存放仓库脚本输出的日志文件
-mkdir -p ~/.cache/nohup
-```
+    ```shell
+    # 存放 `crontab` 程序运行时我们自己想要它输出的 log 文件
+    mkdir -p ~/.cache/cron
+    # 存放 `aliyunpan` 程序的配置文件
+    mkdir -p ~/.config/aliyunpan
+    # 存放仓库脚本输出的日志文件
+    mkdir -p ~/.cache/nohup
+    ```
 
 4. 在 WSL 1 系统下安装并配置好阿里云盘的命令行工具：[aliyunpan](https://github.com/tickstep/aliyunpan)
 
-完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
+    完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
 
-```shell
-0 */5 * * * date >> /home/shawn/.cache/cron/aliyunpan.log 2>&1 && export ALIYUNPAN_CONFIG_DIR=/home/shawn/.config/aliyunpan && /home/shawn/go/bin/aliyunpan token update >> /home/shawn/.cache/cron/aliyunpan.log 2>&1
-```
+    ```shell
+    0 */5 * * * date >> /home/shawn/.cache/cron/aliyunpan.log 2>&1 && export ALIYUNPAN_CONFIG_DIR=/home/shawn/.config/aliyunpan && /home/shawn/go/bin/aliyunpan token update >> /home/shawn/.cache/cron/aliyunpan.log 2>&1
+    ```
 
-将上面的 `shawn` 换成你自己的用户目录名称。
+    将上面的 `shawn` 换成你自己的用户目录名称。
 
-由于我擅自将 `aliyunpan` 的配置目录设置到了 `~/.config/aliyunpan`，所以需要在 `~/.profile` 文件下添加一行：`export ALIYUNPAN_CONFIG_DIR="$HOME/.config/aliyunpan"`，使得每次进入时 `aliyunpan` 程序使用相同的配置
+    由于我擅自将 `aliyunpan` 的配置目录设置到了 `~/.config/aliyunpan`，所以需要在 `~/.profile` 文件下添加一行：`export ALIYUNPAN_CONFIG_DIR="$HOME/.config/aliyunpan"`，使得每次进入时 `aliyunpan` 程序使用相同的配置
 
 5. 在 WSL 1 系统下安装 Python 包管理器：[Poetry](https://python-poetry.org/docs/#installation)
 
 6. 在 Windows 下右键『开始菜单』->『运行』，输入 `shell:startup`，打开开机自启动目录，将仓库里的 `Startup.vbs` 放到这里来，让它在每次打开电脑时自动登录 WSL 1 系统并执行用户目录下的 `init.wsl` 脚本。
 
-注意，在 `Startup.vbs` 脚本中的 `debian` 和 `shawn` 换成你自己的 WSL 1 子系统名称与用户名称
+    注意，在 `Startup.vbs` 脚本中的 `debian` 和 `shawn` 换成你自己的 WSL 1 子系统名称与用户名称
 
-7. 将仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`，安装 `unbuffer` 程序所在的 `expect` 程序包
+7. 将仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
 
-如果你是在 `conda` 或 `micromamba` 环境下安装的 `poetry`，那么请用 `conda install expect` 或 `micromamba install expect`
+    - 安装 `unbuffer` 程序所在的 `expect` 程序包
+
+        如果你是在 `conda` 或 `micromamba` 环境下安装的 `poetry`，那么请用 `conda install expect` 或 `micromamba install expect`
 
 8. 我自己的仓库存放在 Windows 下的 `D:\Users\Shawn\Source\Repos\lengyanyu258\AutoBililiveUploader` 目录，所以在 `init.wsl` 脚本里是 `/mnt/d/Users/Shawn/Source/Repos/lengyanyu258/AutoBililiveUploader`，这里需要将 `init.wsl` 脚本里的目录地址修改成与你克隆的仓库所在目录地址一致。
 
 9. 同样的道理，修改脚本里的 `poetry` 程序所在路径：`/home/shawn/.conda/bin/poetry` 和需要监控的录播姬目录路径：`/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`（在 Windows 下是 `G:/` 盘，在 WSL 1 下是 `/mnt/g/`）
 
-`init.wsl` 脚本里的 ``/home/shawn/.cache/nohup/`date +%F_%H-%M-%S`.log`` 是该脚本的重定向输出日志文件，将 `shawn` 修改为你自己的用户名称。由于每次运行都会产生日志文件，所以需要定时清理它，这里我设置成每天清理 14 天以前的日志文件（`crontab -e` 下编辑）：
+    `init.wsl` 脚本里的 ``/home/shawn/.cache/nohup/`date +%F_%H-%M-%S`.log`` 是该脚本的重定向输出日志文件，将 `shawn` 修改为你自己的用户名称。由于每次运行都会产生日志文件，所以需要定时清理它，这里我设置成每天清理 14 天以前的日志文件（`crontab -e` 下编辑）：
 
-```shell
-0 0 * * * date >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 -exec rm {} \;
-```
+    ```shell
+    0 0 * * * date >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 -exec rm {} \;
+    ```
 
-同样，你需要将上面的 `shawn` 修改为你自己用户的名称。
+    同样，你需要将上面的 `shawn` 修改为你自己用户的名称。
 
-而 `init.wsl` 脚本里 `sudo service cron start` 就是每次开机时自动运行 `Startup.vbs` 时执行的启动定时服务的命令（让前面通过 `crontab -e` 下编辑配置的定时任务启动并生效）
+    而 `init.wsl` 脚本里 `sudo service cron start` 就是每次开机时自动运行 `Startup.vbs` 时执行的启动定时服务的命令（让前面通过 `crontab -e` 下编辑配置的定时任务启动并生效）
 
 10. 在克隆的仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
 
-```shell
-poetry shell
-poetry install
-```
+    ```shell
+    poetry shell
+    poetry install
+    ```
 
-11. 在 `init.wsl` 脚本里的 Python 脚本启动参数是 `python gen_bililive_replay.py -u -a <需要监控的目录>`，`-u` 是上传到网盘，`-a` 是既生成无弹幕版本视频文件（将录播姬录制的多个 flv 文件合并成 1 个 mp4 文件）又生成带弹幕与底部弹幕热度栏的视频文件，如果只需要弹幕版的视频文件则将 `-a` 修改成 `-dv` 即可。
+11. 在 `init.wsl` 脚本里的 Python 脚本启动参数是 `python gen_bililive_replay.py -u -a <需要监控的目录>`，`-u` 是上传到网盘，`-a` 是既生成无弹幕版本视频文件（将录播姬录制的多个 flv 文件合并成 1 个 mp4 文件）又生成带弹幕与底部弹幕热度栏的视频文件
 
-一般的网页版上传大小限制为 8GB，如果你能够上传更大的文件的话，可以加 `-nl` 参数，这样压制的视频的码率直接为原始码率的 1.3 倍
+    - 如果只需要弹幕版的视频文件则将 `-a` 修改成 `-dv` 即可。
+    - 如果你不需要上传，只需要自动压制，则不必加 `-u` 参数
+    - 一般的网页版上传大小限制为 8GB，如果你能够上传更大的文件的话，可以加 `-nl` 参数，这样压制的视频的码率直接为原始码率的 1.3 倍
 
 12. 在 `init.wsl` 脚本里 `<需要监控的目录>` 是 `/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`，所以需要在阿里云盘的根目录底下提前创建好 `/BililiveRecorder/347695154-12539113-千灯盏Y` 目录。
 
 13. 克隆 [DanmakuFactory](https://github.com/hihkm/DanmakuFactory) 仓库，并仿照之前的操作在此目录下打开 Linux shell，然后 `make` 编译生成最新版程序。
 
 14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等修改为你自己克隆后的目录地址。
+
+    - 你可以自己在脚本中修改 `DanmakuFactory` 的参数，以及 `graph_heat_color`、`graph_normal_color` 的值
 
 15. 大功告成！
 
@@ -95,7 +101,8 @@ poetry install
 ```shell
 # 在 Python 脚本目录下打开 Linux shell
 poetry shell
-python gen_bililive_replay.py -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
+# -nw 即 no_watch，不进行目录监控
+python gen_bililive_replay.py -nw -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
 ```
 
 注意，由于 Python 脚本中检查主播修改标题采用的是目录名称前的开播时间：
@@ -104,7 +111,7 @@ python gen_bililive_replay.py -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-
 if new_active_dir.name.split("-")[0] == active_dir.name.split("-")[0]:
 ```
 
-所以在录播姬的配置文件中，需要将 flv 录制文件名格式做出相应的设置，以下我自己的设置作为参考：
+所以在录播姬的配置文件中，需要将 flv 录制文件名格式做出相应的设置，以下为我自己的设置作为参考：
 
 ```jsonc
 {
