@@ -55,7 +55,17 @@ Welcome to the AutoBililiveUploader wiki!
 
 7. 将 Python 仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
 
+    - 在 WSL 1 子系统中安装 `ffmpeg` 程序：
+
+        ```shell
+        sudo apt install ffmpeg
+        ```
+
     - 安装 `unbuffer` 程序所在的 `expect` 程序包
+
+        ```shell
+        sudo apt install expect
+        ```
 
         如果你是在 `conda` 或 `micromamba` 环境下安装的 `poetry`，那么请用 `conda install expect` 或 `micromamba install expect`
 
