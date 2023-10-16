@@ -24,18 +24,18 @@ Welcome to the AutoBililiveUploader wiki!
     winget install --source winget --exact --id Gyan.FFmpeg --name 'FFmpeg'
     ```
 
-3. 在 WSL 1 系统下创建好 `~/.cache/cron` 目录和 `~/.config/aliyunpan` 目录
+3. 在 WSL 1 系统下创建好 `~/.cache/cron` 目录和 `~/.config/aliyunpan` 目录（如果有上传至网盘的需求）
 
     ```shell
     # 存放 `crontab` 程序运行时我们自己想要它输出的 log 文件
     mkdir -p ~/.cache/cron
-    # 存放 `aliyunpan` 程序的配置文件
+    # 存放 `aliyunpan` 程序的配置文件（如果有上传至网盘的需求）
     mkdir -p ~/.config/aliyunpan
-    # 存放仓库脚本输出的日志文件
+    # 存放仓库 Python 脚本输出的日志文件
     mkdir -p ~/.cache/nohup
     ```
 
-4. 在 WSL 1 系统下安装并配置好阿里云盘的命令行工具：[aliyunpan](https://github.com/tickstep/aliyunpan)
+4. （如果有上传至网盘的需求）在 WSL 1 系统下安装并配置好阿里云盘的命令行工具：[aliyunpan](https://github.com/tickstep/aliyunpan)
 
     完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
 
@@ -86,7 +86,9 @@ Welcome to the AutoBililiveUploader wiki!
 10. 在克隆的 Python 脚本仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
 
     ```shell
+    # 进入 poetry 虚拟环境
     poetry shell
+    # 安装项目依赖
     poetry install
     ```
 
@@ -94,7 +96,7 @@ Welcome to the AutoBililiveUploader wiki!
 
     - 如果只需要弹幕版的视频文件则将 `-a` 修改成 `-dv` 即可。
     - 如果你不需要上传，只需要自动压制，则不必加 `-u` 参数
-    - 一般的网页版上传大小限制为 8GB，如果你能够上传更大的文件的话，可以加 `-nl` 参数，这样压制的视频的码率直接为原始码率的 1.3 倍
+    - 一般的网页版上传大小限制为 8GB，如果你能够上传更大的文件的话，可以加 `-nl` 参数，这样压制视频时会直接采用 `-cq 28` 而不会进行码率上的限制
 
 12. 在 `init.wsl` 脚本里 `<需要监控的目录>` 是 `/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`，所以需要在阿里云盘的根目录底下提前创建好 `/BililiveRecorder/347695154-12539113-千灯盏Y` 目录。
 
@@ -102,23 +104,33 @@ Welcome to the AutoBililiveUploader wiki!
 
 14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等修改为你自己克隆后的目录地址。
 
-    - 你可以自己在脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（修改为主播的深浅应援色）
+    - 你可以自己在脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（比如修改为主播的应援色）
 
 15. 大功告成！
 
-录制一个长度十几秒的小文件，测试一下脚本是否能正常运作（提前在阿里云盘里建立好相对应的根目录，比如 `/BililiveRecorder/63231-33989-泛式` 目录）：
+录制一个长度十几秒的小文件，测试一下脚本是否能正常运作（如果要进行上传至网盘的测试，需提前在阿里云盘里建立好相对应的根目录，比如 `/BililiveRecorder/63231-33989-泛式` 目录，貌似不建也行，`aliyunpan` 会自动在网盘上创建缺失的目录）：
 
 ```shell
 # 在 Python 脚本目录下打开 Linux shell
+# 进入 Poetry 虚拟环境
 poetry shell
 # -nw 即 no_watch，不进行目录监控
 python gen_bililive_replay.py -nw -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
+# 如果不需要进行上传至网盘的测试，则直接运行
+python gen_bililive_replay.py -nw -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
 ```
 
-注意，由于 Python 脚本中检查主播修改标题采用的是目录名称前的开播时间：
+注意，由于 Python 脚本中检查主播修改标题时采用目录名称前的开播时间进行判断：
 
 ```python
+# 如果只是修改了标题
 if new_active_dir.name.split("-")[0] == active_dir.name.split("-")[0]:
+    # 继续监控目录
+    pass
+else:
+    # 压制视频
+    pass
+    # 压制完毕后再监控新的目录
 ```
 
 所以在录播姬的配置文件中，需要将 flv 录制文件名格式做出相应的设置，以下为我自己的设置作为参考：
