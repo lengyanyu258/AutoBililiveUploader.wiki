@@ -8,9 +8,12 @@ Welcome to the AutoBililiveUploader wiki!
 
 - 如果不需要自动上传至云盘的功能，那么就不必配置 WSL 1 子系统（省去后续一大堆操作）……
 
+    注意：WSL 1 的优势是可以直接与 Windows 文件系统直接交互，不需要进行转换，而 WSL 2 相当于是虚拟机，与 Windows 下的录播姬目录交互时需要传输转换。如果需要跨系统监视目录（比如 Linux 下监视 Windows 目录），就必须用 WSL 1 而不是 WSL 2。
+
     改改 `Startup.vbs` 脚本，让它每次开机启动时自动运行该 Python 脚本进行目录监控
 
     ```powershell
+    # 在 Windows 下直接操作
     cd "<克隆下来的仓库目录>"
     poetry run python gen_bililive_replay.py -a "<需要监控的主播录播姬目录>"
     ```
@@ -50,7 +53,7 @@ Welcome to the AutoBililiveUploader wiki!
 
 4. （如果有上传至网盘的需求）在 WSL 1 系统下安装并配置好阿里云盘的命令行工具：[aliyunpan](https://github.com/tickstep/aliyunpan)
 
-    完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
+    完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新 RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。由于每天开着电脑挂着录播姬，所以我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
 
     ```shell
     0 */5 * * * date >> /home/shawn/.cache/cron/aliyunpan.log 2>&1 && export ALIYUNPAN_CONFIG_DIR=/home/shawn/.config/aliyunpan && /home/shawn/go/bin/aliyunpan token update >> /home/shawn/.cache/cron/aliyunpan.log 2>&1
@@ -117,21 +120,21 @@ Welcome to the AutoBililiveUploader wiki!
 
 14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等修改为你自己克隆后的目录地址。
 
-    - 你可以自己在脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（比如修改为主播的应援色）
+    - 你可以自己在 Python 脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（比如修改为主播的应援色）
 
 15. 大功告成！
 
-录制一个长度十几秒的小文件，测试一下脚本是否能正常运作（如果要进行上传至网盘的测试，需提前在阿里云盘里建立好相对应的根目录，比如 `/BililiveRecorder/63231-33989-泛式` 目录，貌似不建也行，`aliyunpan` 会自动在网盘上创建缺失的目录）：
+    录制一个长度十几秒的小文件，测试一下脚本是否能正常运作（如果要进行上传至网盘的测试，需提前在阿里云盘里建立好相对应的根目录，比如 `/BililiveRecorder/63231-33989-泛式` 目录。貌似不建也行，`aliyunpan` 会自动在网盘上创建缺失的目录）：
 
-```shell
-# 在 Python 脚本目录下打开 Linux shell
-# 进入 Poetry 虚拟环境
-poetry shell
-# -nw 即 no_watch，不进行目录监控
-python gen_bililive_replay.py -nw -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
-# 如果不需要进行上传至网盘的测试，则直接运行
-python gen_bililive_replay.py -nw -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
-```
+    ```shell
+    # 在 Python 脚本目录下打开 Linux shell
+    # 进入 Poetry 虚拟环境
+    poetry shell
+    # -nw 即 no_watch，不进行目录监控
+    python gen_bililive_replay.py -nw -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
+    # 如果不需要进行上传至网盘的测试，则直接运行
+    python gen_bililive_replay.py -nw -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
+    ```
 
 注意，由于 Python 脚本中检查主播修改标题时采用目录名称前的开播时间进行判断：
 
