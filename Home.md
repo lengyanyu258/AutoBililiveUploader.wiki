@@ -2,11 +2,15 @@ Welcome to the AutoBililiveUploader wiki!
 
 ---
 
-由于开发尚未完成，所以未提供 README.md 文件（明年 1 月份才有空去完成它），
+由于开发尚未完成，所以未提供 README.md 文件（明年才有空去完成它），
 
-先在这儿写一下尝试使用的大致步骤（以我自己配置的环境举例）……
+本来只想着目前先自己用才故意搞得这么简陋（想要劝退路人），没想到还真有人顶着简陋的仓库建设也要用（手动捂脸），
 
-如果不需要自动运行，而是每次自己主动运行，则不必管 `Starup.vbs` 等脚本，安装好 `Poetry` 后直接命令行操作即可
+被询问（催）后才有了这篇 Wiki，所以先在这儿写一下尝试使用的大致步骤（以我自己配置的环境举例）……
+
+声明：使用本脚本**无需**注明脚本来源，且完全可以投为自制（毕竟也是拿自己的显卡压制得来的），投自制时请确保不会与主播的利益产生冲突（征得同意或是主播不在意，或者让主播自己拿压制后的视频去投稿）
+
+如果不需要自动运行，而是每次自己主动运行，则不必管 `Starup.vbs` 等脚本，安装好 `Poetry` 后在 WSL 1 下直接命令行操作即可
 
 如果需要每次开机自动启动、自动压制、自动上传等，需要进行如下配置：
 
@@ -17,7 +21,7 @@ Welcome to the AutoBililiveUploader wiki!
     ```powershell
     # 启用 WSL 功能（管理员模式下打开命令行，需要重新启动）
     Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
-    # （重启完成后安装）
+    # 重启完成后安装 WSL 1 子系统 Debian
     wsl --update; `
         wsl --set-default-version 1; `
         wsl --install Debian
@@ -37,13 +41,13 @@ Welcome to the AutoBililiveUploader wiki!
     mkdir -p ~/.cache/cron
     # 存放 `aliyunpan` 程序的配置文件（如果有上传至网盘的需求）
     mkdir -p ~/.config/aliyunpan
-    # 存放仓库 Python 脚本输出的日志文件
+    # 存放 Python 脚本输出的日志文件
     mkdir -p ~/.cache/nohup
     ```
 
 4. （如果有上传至网盘的需求）在 WSL 1 系统下安装并配置好阿里云盘的命令行工具：[aliyunpan](https://github.com/tickstep/aliyunpan)
 
-    完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新 RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。由于每天开着电脑挂着录播姬，所以我自己设置成每 5 小时刷新一次（`crontab -e` 下编辑）：
+    完成命令行工具下的[登录](https://github.com/tickstep/aliyunpan#%E7%99%BB%E5%BD%95)，并设置好定时[刷新 RefreshToken](https://github.com/tickstep/aliyunpan/blob/main/docs/manual.md#%E5%88%B7%E6%96%B0token)。由于每天开着电脑挂着录播姬，所以我自己设置成每 5 小时刷新一次（在 `crontab -e` 下编辑）：
 
     ```shell
     0 */5 * * * date >> /home/shawn/.cache/cron/aliyunpan.log 2>&1 && export ALIYUNPAN_CONFIG_DIR=/home/shawn/.config/aliyunpan && /home/shawn/go/bin/aliyunpan token update >> /home/shawn/.cache/cron/aliyunpan.log 2>&1
@@ -55,11 +59,11 @@ Welcome to the AutoBililiveUploader wiki!
 
 5. 在 WSL 1 系统下安装 Python 包管理器：[Poetry](https://python-poetry.org/docs/#installation)
 
-6. 在 Windows 下右键『开始菜单』->『运行』，输入 `shell:startup`，打开开机自启动目录，将仓库里的 `Startup.vbs` 放到这里来，让它在每次打开电脑时自动登录 WSL 1 系统并执行用户目录下的 `init.wsl` 脚本。
+6. 在 Windows 下右键『开始菜单』->『运行』，输入 `shell:startup`，打开开机自启动目录，将仓库里的 `Startup.vbs` 放到这里来，让它在每次打开电脑时自动登录 WSL 1 子系统并执行用户目录下的 `init.wsl` 脚本。
 
     注意，在 `Startup.vbs` 脚本中的 `debian` 和 `shawn` 换成你自己的 WSL 1 子系统名称与用户名称
 
-7. 将 Python 仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
+7. 将仓库里的 `init.wsl` 脚本复制到 WSL 1 子系统目录下，比如：`/home/shawn/init.wsl`
 
     - 在 WSL 1 子系统中安装 `ffmpeg` 程序：
 
@@ -79,7 +83,7 @@ Welcome to the AutoBililiveUploader wiki!
 
 9. 同样的道理，修改脚本里的 `poetry` 程序所在路径：`/home/shawn/.conda/bin/poetry` 和需要监控的录播姬目录路径：`/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`（在 Windows 下是 `G:/` 盘，在 WSL 1 下是 `/mnt/g/`）
 
-    `init.wsl` 脚本里的 ``/home/shawn/.cache/nohup/`date +%F_%H-%M-%S`.log`` 是该脚本的重定向输出日志文件，将 `shawn` 修改为你自己的用户名称。由于每次运行都会产生日志文件，所以需要定时清理它，这里我设置成每天清理 14 天以前的日志文件（`crontab -e` 下编辑）：
+    `init.wsl` 脚本里的 ``/home/shawn/.cache/nohup/`date +%F_%H-%M-%S`.log`` 是该脚本的重定向输出日志文件，将 `shawn` 修改为你自己的用户名称。由于每次运行都会产生日志文件，所以需要定时清理它，这里我设置成每天 0 时 0 分清理 14 天以前的日志文件（在 `crontab -e` 下编辑）：
 
     ```shell
     0 0 * * * date >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 >> /home/shawn/.cache/cron/find.log 2>&1 && find /home/shawn/.cache/nohup -name "*.log" -mtime +14 -exec rm {} \;
@@ -89,7 +93,7 @@ Welcome to the AutoBililiveUploader wiki!
 
     而 `init.wsl` 脚本里 `sudo service cron start` 就是每次开机时自动运行 `Startup.vbs` 时执行的启动定时服务的命令（让前面通过 `crontab -e` 下编辑配置的定时任务启动并生效）
 
-10. 在克隆的 Python 脚本仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
+10. 在克隆下来的 Python 脚本仓库目录下『按住 Shift + 右键』，选择『在此处打开 Linux shell』，安装 Python 脚本的依赖：
 
     ```shell
     # 进入 poetry 虚拟环境
@@ -104,29 +108,29 @@ Welcome to the AutoBililiveUploader wiki!
     - 如果你不需要上传，只需要自动压制，则不必加 `-u` 参数
     - 一般的网页版上传大小限制为 8GB，如果你能够上传更大的文件的话，可以加 `-nl` 参数，这样压制视频时会直接采用 `-cq 28` 而不会进行码率上的限制
 
-12. 在 `init.wsl` 脚本里 `<需要监控的目录>` 是 `/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`，所以需要在阿里云盘的根目录底下提前创建好 `/BililiveRecorder/347695154-12539113-千灯盏Y` 目录。
+12. 在 `init.wsl` 脚本里 `<需要监控的目录>` 是 `/mnt/g/BililiveRecorder/347695154-12539113-千灯盏Y`，所以需要在阿里云盘的根目录底下提前创建好 `/BililiveRecorder/347695154-12539113-千灯盏Y` 目录（貌似不建也行，`aliyunpan` 会自动在网盘上创建缺失的目录）。
 
-13. 克隆 [DanmakuFactory](https://github.com/hihkm/DanmakuFactory) 仓库，并仿照之前的操作在此目录下打开 Linux shell，然后 `make` 编译生成最新版程序。
+13. 克隆 [DanmakuFactory](https://github.com/hihkm/DanmakuFactory) 仓库，并仿照之前的操作在此目录下打开 Linux shell，然后 `make` 编译生成最新版的 Linux 程序。
 
-14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等修改为你自己克隆后的目录地址。
+14. 在 `gen_bililive_replay.py` 文件内，将 `/mnt/d/`、`Users/Shawn/Source/Repos/hihkm/DanmakuFactory` 等路径修改为你自己克隆后的仓库目录地址。
 
-    - 你可以自己在 Python 脚本中修改 `DanmakuFactory` 程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等的值（比如修改为主播的应援色）
+    - 你可以自己在 Python 脚本中修改 `DanmakuFactory` 等程序的参数，以及 `graph_heat_color`、`graph_normal_color` 等参数的值（比如修改为主播的应援色）
 
 15. 大功告成！
 
-    录制一个长度十几秒的小文件，测试一下脚本是否能正常运作（如果要进行上传至网盘的测试，需提前在阿里云盘里建立好相对应的根目录，比如 `/BililiveRecorder/63231-33989-泛式` 目录。貌似不建也行，`aliyunpan` 会自动在网盘上创建缺失的目录）：
+    录制一段长度十几秒的小文件，测试一下脚本是否能正常运作：
 
     ```shell
     # 在 Python 脚本目录下打开 Linux shell
     # 进入 Poetry 虚拟环境
     poetry shell
-    # -nw 即 no_watch，不进行目录监控
+    # -nw 即 no_watch，不进行目录监控，立即生成输出
     python gen_bililive_replay.py -nw -u -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
     # 如果不需要进行上传至网盘的测试，则直接运行
     python gen_bililive_replay.py -nw -a "/mnt/d/Shawn/Videos/BililiveRecorder/63231-33989-泛式/20230610_205956-手游-其他手游-周 六 杂 谈 回"
     ```
 
-注意，由于 Python 脚本中检查主播修改标题时采用目录名称前的开播时间进行判断：
+注意，由于 Python 脚本中检查主播修改标题时采用的是视频目录名称开头的开播时间进行判断：
 
 ```python
 # 如果只是修改了标题
@@ -152,4 +156,6 @@ else:
 }
 ```
 
-该脚本仅为开发版，具体的改造升级工作将在明年 1 月份才开始，在这期间可能会遇到一些问题，有可能我不会及时回复，请多见谅
+该脚本仅为开发版，具体的改造升级工作将在明年才开始，在这期间可能会遇到一些问题，有可能我不会及时回复，请多见谅
+
+再次声明：使用本脚本**无需**注明脚本来源，且完全可以投为自制，投自制时请确保不会与主播的利益产生冲突
