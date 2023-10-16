@@ -6,23 +6,13 @@ Welcome to the AutoBililiveUploader wiki!
 
 先在这儿写一下尝试使用的大致步骤（以我自己配置的环境举例）……
 
-- 如果不需要自动上传至云盘的功能，那么就不必配置 WSL 1 子系统（省去后续一大堆操作）……
-
-    注意：WSL 1 的优势是可以直接与 Windows 文件系统直接交互，不需要进行转换，而 WSL 2 相当于是虚拟机，与 Windows 下的录播姬目录交互时需要传输转换。如果需要跨系统监视目录（比如 Linux 下监视 Windows 目录），就必须用 WSL 1 而不是 WSL 2。
-
-    改改 `Startup.vbs` 脚本，让它每次开机启动时自动运行该 Python 脚本进行目录监控
-
-    ```powershell
-    # 在 Windows 下直接操作
-    cd "<克隆下来的仓库目录>"
-    poetry run python gen_bililive_replay.py -a "<需要监控的主播录播姬目录>"
-    ```
-
-    如果不需要自动运行，而是每次自己主动运行，则不必管 `Starup.vbs` 等脚本，安装好 `Poetry` 后直接命令行操作即可
+如果不需要自动运行，而是每次自己主动运行，则不必管 `Starup.vbs` 等脚本，安装好 `Poetry` 后直接命令行操作即可
 
 如果需要每次开机自动启动、自动压制、自动上传等，需要进行如下配置：
 
 1. 在 Windows 下安装 WSL 1 子系统，比如 Debian（注意子系统版本是 1，不是 2）
+
+    WSL 1 的优势是可以直接与 Windows 文件系统直接交互，不需要进行转换，而 WSL 2 相当于是虚拟机，与 Windows 下的录播姬目录交互时需要传输转换。如果需要跨系统监视目录（比如 Linux 下监视 Windows 目录），就必须用 WSL 1 而不是 WSL 2。
 
     ```powershell
     # 启用 WSL 功能（管理员模式下打开命令行，需要重新启动）
