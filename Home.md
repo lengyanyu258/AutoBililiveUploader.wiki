@@ -6,6 +6,19 @@ Welcome to the AutoBililiveUploader wiki!
 
 先在这儿写一下尝试使用的大致步骤（以我自己配置的环境举例）……
 
+- 如果不需要自动上传至云盘的功能，那么就不必配置 WSL 1 子系统（省去后续一大堆操作）……
+
+    改改 `Startup.vbs` 脚本，让它每次开机启动时自动运行该 Python 脚本进行目录监控
+
+    ```powershell
+    cd "<克隆下来的仓库目录>"
+    poetry run python gen_bililive_replay.py -a "<需要监控的主播录播姬目录>"
+    ```
+
+    如果不需要自动运行，而是每次自己主动运行，则不必管 `Starup.vbs` 等脚本，安装好 `Poetry` 后直接命令行操作即可
+
+如果需要每次开机自动启动、自动压制、自动上传等，需要进行如下配置：
+
 1. 在 Windows 下安装 WSL 1 子系统，比如 Debian（注意子系统版本是 1，不是 2）
 
     ```powershell
